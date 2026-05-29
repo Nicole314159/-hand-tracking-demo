@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>手语识别 Demo</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, "Microsoft YaHei", sans-serif;
+            background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 100%);
+            color: #e0e0e0;
+            line-height: 1.8;
+            min-height: 100vh;
+        }
+        .container { max-width: 800px; margin: 0 auto; padding: 40px 20px; }
+        header {
+            text-align: center; padding: 60px 0 40px;
+            border-bottom: 2px solid #333;
+            margin-bottom: 40px;
+        }
+        header h1 { font-size: 2.2em; color: #64ffda; margin-bottom: 10px; }
+        header p { color: #8892b0; font-size: 1.1em; }
+        section { margin-bottom: 50px; }
+        h2 {
+            color: #64ffda; font-size: 1.5em;
+            margin-bottom: 20px; padding-bottom: 8px;
+            border-bottom: 1px solid #333;
+        }
+        .profile { display: flex; gap: 30px; align-items: flex-start; }
+        .profile .avatar {
+            width: 120px; height: 120px; border-radius: 50%;
+            background: #64ffda; color: #0f0f1a;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2.5em; font-weight: bold; flex-shrink: 0;
+        }
+        .video-wrapper {
+            position: relative; padding-bottom: 56.25%; height: 0;
+            overflow: hidden; border-radius: 8px; background: #000;
+        }
+        .video-wrapper video {
+            position: absolute; top: 0; left: 0;
+            width: 100%; height: 100%;
+        }
+        .tech-stack { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 15px; }
+        .tag {
+            background: rgba(100, 255, 218, 0.1); color: #64ffda;
+            border: 1px solid rgba(100, 255, 218, 0.3);
+            padding: 4px 14px; border-radius: 20px; font-size: 0.9em;
+        }
+        a { color: #64ffda; }
+        footer {
+            text-align: center; padding: 30px 0;
+            border-top: 1px solid #333; color: #555;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>手部关键点检测 Demo</h1>
+            <p>基于 MediaPipe Hands 的实时手部跟踪与手势识别</p>
+        </header>
+
+        <!-- 个人介绍 -->
+        <section>
+            <h2>关于我</h2>
+            <div class="profile">
+                <div class="avatar">ZYG</div>
+                <div>
+                    <p>我是张艺格，来自<strong>计算机工程与科学学院 计算机科学与技术专业</strong>。</p>
+                    <p>
+                        我对这个项目的兴趣来自于两方面。作为计算机专业的学生，
+                        我希望在课程学习之外能有更多学习、尝试、实践的机会，
+                        计算机视觉正是我在专业相关领域里很感兴趣的一个方向。
+                        Demo 做出来后，每一次准确度的提高都让我充满成就感，
+                        学习的过程让我十分享受。
+                    </p>
+                    <p>
+                        另一方面，在大一上学期参加传音控股校园创新大赛时，
+                        我提出了一个基于 AI 识别人体 33 个核心关节点、
+                        实时提出动作改进建议的健身软件方案。
+                        当时受限于专业知识的欠缺，只做出了想法上的策划案，并未实际落地。
+                        但在方案中选择 AI 大模型时接触了 MediaPipe，
+                        因此对这个框架稍有熟悉。A1 方向让我能够真正调用 MediaPipe 大模型，
+                        做出实际可运行的 Demo，实现进一步的提升。
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Demo 演示 -->
+        <section>
+            <h2>Demo 演示</h2>
+            <div class="video-wrapper">
+                <!-- 把录好的视频文件放到同级目录，替换下面的 src -->
+                <video src="demo.mp4" controls></video>
+            </div>
+        </section>
+
+        <!-- 技术方案 -->
+        <section>
+            <h2>技术方案</h2>
+            <p><strong>核心思路：</strong>使用摄像头实时采集画面 → MediaPipe 检测手部21个关键点 → 根据关键点空间位置判断手指状态 → 实时显示结果</p>
+            <div style="margin-top:20px;">
+                <p><strong>技术细节：</strong></p>
+                <ul style="padding-left:20px;">
+                    <li>使用 <strong>MediaPipe Hands</strong> 进行手部关键点检测（21个关键点/只手）</li>
+                    <li>通过关节角度法判断食指~小指是否伸直（base→mid→tip 夹角 > 160°），拇指采用距离归一化法（拇指尖到小指MCP距离 / 手掌尺寸）</li>
+                    <li>利用 MediaPipe 自带的 <code>multi_handedness</code> 区分左右手</li>
+                    <li>支持手势：握拳、张开手掌、比划数字 1~4</li>
+                    <li>使用 OpenCV 进行摄像头采集和实时画面绘制</li>
+                </ul>
+            </div>
+            <div class="tech-stack">
+                <span class="tag">Python</span>
+                <span class="tag">OpenCV</span>
+                <span class="tag">MediaPipe</span>
+                <span class="tag">手部关键点检测</span>
+                <span class="tag">实时手势识别</span>
+            </div>
+        </section>
+
+        <!-- AI 辅助工具 -->
+        <section>
+            <h2>AI 辅助工具</h2>
+            <p>本项目在以下环节使用了 AI 辅助工具（Claude Code）：</p>
+            <div style="margin-top:15px;">
+                <ul style="padding-left:20px;">
+                    <li><strong>代码编写与调试</strong> — 从初始版本的 MediaPipe 旧 API 迁移到新 API，到多轮手势识别算法的迭代优化（x 坐标法 → 角度法 → 距离归一化法），AI 辅助完成了代码框架搭建、Bug 排查和算法思路讨论，借助 AI 工具逐步提高手部姿态识别准确度（从最初的坐标比较法不稳定，到角度法稳定识别四指，再到距离归一化法解决拇指误判）。</li>
+                    <li><strong>视频转码</strong> — 录屏产生的视频编码（FMP4）不被浏览器兼容，AI 辅助安装便携版 ffmpeg 并完成 H.264 转码，使视频能在网页中正常播放。</li>
+                    <li><strong>网页制作</strong> — 个人介绍页面的 HTML/CSS 编写、内容润色，均由 AI 辅助生成和调整。</li>
+                </ul>
+            </div>
+        </section>
+
+        <footer>
+            <p>Hand Tracking Project &copy; 2026</p>
+        </footer>
+    </div>
+</body>
+</html>
