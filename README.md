@@ -39,4 +39,4 @@ python hand_tracking.py
 
 ## 在线演示
 
-访问：https://nicole314159.github.io/hand-tracking-demo/
+访问：https://nicole314159.github.io/-hand-tracking-demo/
