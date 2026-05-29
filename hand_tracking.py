@@ -167,7 +167,17 @@ while True:
             fingers = count_fingers(landmarks, anatomical)
             cnt = sum(fingers)
 
-            if cnt == 0:
+            # 手语：拇指朝上 = 好，仅小指伸出 = 坏
+            if cnt == 1 and fingers[0]:
+                thumb_tip = landmarks[4]
+                thumb_ip = landmarks[3]
+                if thumb_tip.y < thumb_ip.y - 0.03:
+                    gesture = "Good"
+                else:
+                    gesture = "1"
+            elif cnt == 1 and fingers[4]:
+                gesture = "Bad"
+            elif cnt == 0:
                 gesture = "Fist"
             elif cnt == 5:
                 gesture = "Open"
@@ -200,4 +210,25 @@ cap.release()
 writer.release()
 cv2.destroyAllWindows()
 detector.close()
-print("Video saved to demo.mp4")
+
+# 自动转码为浏览器兼容的 H.264 格式
+import subprocess, os, time
+time.sleep(0.5)  # 等系统释放文件
+try:
+    import imageio_ffmpeg
+    ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
+    temp = "demo_raw.mp4"
+    os.rename("demo.mp4", temp)
+    result = subprocess.run([
+        ffmpeg, "-y", "-i", temp,
+        "-c:v", "libx264", "-preset", "fast", "-crf", "23",
+        "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+        "demo.mp4"
+    ], capture_output=True, text=True)
+    if result.returncode == 0:
+        os.remove(temp)
+        print("Video saved to demo.mp4 (H.264, browser-compatible)")
+    else:
+        print("Video saved to demo.mp4")
+except Exception as e:
+    print(f"Video saved to demo.mp4")
